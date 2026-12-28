@@ -1,0 +1,37 @@
+
+> gestion-de-incidencias-informaticas@1.0.0 test
+> NODE_ENV=test jest --runInBand --verbose
+
+PASS tests/test.js
+  API REST /api/v1 — Comportamiento general y errores
+    ✓ devuelve 404 con formato {"error": "mensaje"} para una ruta inexistente bajo /api/v1 (14 ms)
+    ✓ devuelve 400 con formato {"error": "mensaje"} cuando el body contiene JSON malformado (9 ms)
+  Recurso /api/v1/usuarios
+    ✓ GET / devuelve un array vacío (200) y luego la lista de usuarios creados (12 ms)
+    ✓ GET /:id devuelve el usuario (200), 400 si el ID no es entero y 404 si no existe (11 ms)
+    ✓ POST / crea un usuario válido (201), rechaza datos inválidos (400) y email duplicado (409) (9 ms)
+    ✓ PUT /:id actualiza un usuario (200), valida ID/datos (400), inexistente (404) y duplicado (409) (19 ms)
+    ✓ DELETE /:id elimina usuario sin incidencias (204), rechaza ID inválido (400), inexistente (404) y con incidencias (409) (17 ms)
+  Recurso /api/v1/tecnicos
+    ✓ GET / y GET /:id devuelven lista (200), detalle (200), 400 si ID inválido y 404 si no existe (9 ms)
+    ✓ POST / crea un técnico (201), rechaza datos inválidos (400) y email duplicado (409) (6 ms)
+    ✓ PUT /:id actualiza técnico (200), rechaza datos/ID inválidos (400), inexistente (404) y duplicado (409) (13 ms)
+    ✓ DELETE /:id elimina técnico libre (204), 400/404 y 409 si tiene incidencias asignadas (18 ms)
+  Recurso /api/v1/categorias
+    ✓ GET / y GET /:id devuelven lista (200), detalle (200), 400 si ID inválido y 404 si no existe (8 ms)
+    ✓ POST / crea categoría con descripción opcional (null si vacía) (201), 400 si falta nombre y 409 si nombre duplicado (6 ms)
+    ✓ PUT /:id actualiza categoría permitiendo dejar descripción en blanco (null) (200), 400, 404 y 409 (13 ms)
+    ✓ DELETE /:id elimina categoría sin incidencias (204), 400/404 y 409 si tiene incidencias asociadas (15 ms)
+  Recurso /api/v1/incidencias
+    ✓ POST / crea incidencia con valores por defecto (Abierta, Media, id_tecnico null y fecha_creacion) (201) (7 ms)
+    ✓ POST / permite asignar técnico (201) y rechaza con 400 claves foráneas inexistentes, campos vacíos o enum inválido (16 ms)
+    ✓ GET / devuelve incidencias con nombres por JOIN y soporta filtros por query params (200 y 400 si filtro inválido) (23 ms)
+    ✓ GET /:id devuelve la incidencia enriquecida (200), 400 si ID inválido y 404 si no existe (12 ms)
+    ✓ PUT /:id actualiza incidencia permitiendo asignar y volver a dejar id_tecnico en null (200), valida 400 y 404 (20 ms)
+    ✓ DELETE /:id elimina una incidencia (204), 400 si ID inválido y 404 si no existe (12 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       21 passed, 21 total
+Snapshots:   0 total
+Time:        0.609 s, estimated 1 s
+Ran all test suites.

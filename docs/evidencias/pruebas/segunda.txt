@@ -1,0 +1,88 @@
+
+> gestion-de-incidencias-informaticas@1.0.0 test
+> NODE_ENV=test jest --runInBand --verbose
+
+FAIL tests/test.js
+  API REST /api/v1 — Comportamiento general y errores
+    ✓ devuelve 404 con formato {"error": "mensaje"} para una ruta inexistente bajo /api/v1 (13 ms)
+    ✓ devuelve 400 con formato {"error": "mensaje"} cuando el body contiene JSON malformado (8 ms)
+  Recurso /api/v1/usuarios
+    ✓ GET / devuelve un array vacío (200) y luego la lista de usuarios creados (13 ms)
+    ✓ GET /:id devuelve el usuario (200), 400 si el ID no es entero y 404 si no existe (11 ms)
+    ✓ POST / crea un usuario válido (201), rechaza datos inválidos (400) y email duplicado (409) (10 ms)
+    ✓ PUT /:id actualiza un usuario (200), valida ID/datos (400), inexistente (404) y duplicado (409) (20 ms)
+    ✓ DELETE /:id elimina usuario sin incidencias (204), rechaza ID inválido (400), inexistente (404) y con incidencias (409) (18 ms)
+  Recurso /api/v1/tecnicos
+    ✓ GET / y GET /:id devuelven lista (200), detalle (200), 400 si ID inválido y 404 si no existe (8 ms)
+    ✓ POST / crea un técnico (201), rechaza datos inválidos (400) y email duplicado (409) (6 ms)
+    ✓ PUT /:id actualiza técnico (200), rechaza datos/ID inválidos (400), inexistente (404) y duplicado (409) (13 ms)
+    ✓ DELETE /:id elimina técnico libre (204), 400/404 y 409 si tiene incidencias asignadas (17 ms)
+  Recurso /api/v1/categorias
+    ✓ GET / y GET /:id devuelven lista (200), detalle (200), 400 si ID inválido y 404 si no existe (8 ms)
+    ✓ POST / crea categoría con descripción opcional (null si vacía) (201), 400 si falta nombre y 409 si nombre duplicado (5 ms)
+    ✓ PUT /:id actualiza categoría permitiendo dejar descripción en blanco (null) (200), 400, 404 y 409 (13 ms)
+    ✓ DELETE /:id elimina categoría sin incidencias (204), 400/404 y 409 si tiene incidencias asociadas (15 ms)
+  Recurso /api/v1/incidencias
+    ✓ POST / crea incidencia con valores por defecto (Abierta, Media, id_tecnico null y fecha_creacion) (201) (8 ms)
+    ✓ POST / permite asignar técnico (201) y rechaza con 400 claves foráneas inexistentes, campos vacíos o enum inválido (17 ms)
+    ✓ GET / devuelve incidencias con nombres por JOIN y soporta filtros por query params (200 y 400 si filtro inválido) (22 ms)
+    ✓ GET /:id devuelve la incidencia enriquecida (200), 400 si ID inválido y 404 si no existe (12 ms)
+    ✓ PUT /:id actualiza incidencia permitiendo asignar y volver a dejar id_tecnico en null (200), valida 400 y 404 (20 ms)
+    ✓ DELETE /:id elimina una incidencia (204), 400 si ID inválido y 404 si no existe (10 ms)
+  Pruebas adicionales — Validaciones estrictas y casos límite en API
+    ✕ 1. POST /api/v1/incidencias rechaza con 400 estado enviado explícitamente como "" o null (8 ms)
+    ✕ 2. POST /api/v1/incidencias rechaza con 400 prioridad enviada explícitamente como "" o null (8 ms)
+    ✓ 3. POST y PUT en usuarios y tecnicos devuelven 409 ante email duplicado con distinta capitalización y espacios (15 ms)
+    ✓ 4. POST y PUT en categorias devuelven 409 ante nombre duplicado con espacios (9 ms)
+    ✓ 5. Textos con solo espacios devuelven 400 en campos obligatorios de usuarios, tecnicos e incidencias (14 ms)
+    ✓ 6. Body vacío ({}), array ([]), tipos incorrectos y FKs decimales/cero/negativas devuelven 400 (15 ms)
+    ✓ 7. PUT /api/v1/incidencias/:id rechaza con 400 id_categoria o id_tecnico inexistentes y acepta id_tecnico "" como null (200) (19 ms)
+    ✓ 8. PUT /api/v1/incidencias/:id rechaza con 400 estado o prioridad enviados como "" (11 ms)
+    ✓ 9. GET /api/v1/incidencias soporta filtros por id_usuario, id_tecnico numérico, sin_asignar, sin resultados ([]) y rechaza filtros inválidos (400) (23 ms)
+    ✓ 10. Borrado repetido (204 y luego 404) y :id límite (0 y -1 -> 400) en usuarios, tecnicos y categorias (22 ms)
+    ✓ 11. Campos de texto muy largos (5000 caracteres) en incidencias devuelven 201 sin error interno (7 ms)
+  Pruebas adicionales — Integridad directa de BD, seeds y endpoints de sistema
+    ✓ 12. Restricciones directas de SQLite (PRAGMA foreign_keys, CHECK y FK) y ejecución de seeds con relaciones 1:N (32 ms)
+    ✓ 13. GET /api/v1/health y GET / responden 200 correctamente (6 ms)
+
+  ● Pruebas adicionales — Validaciones estrictas y casos límite en API › 1. POST /api/v1/incidencias rechaza con 400 estado enviado explícitamente como "" o null
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 201
+
+       9 |  */
+      10 | function expectErrorResponse(res, statusCode) {
+    > 11 |   expect(res.status).toBe(statusCode);
+         |                      ^
+      12 |   expect(Object.keys(res.body)).toEqual(['error']);
+      13 |   expect(typeof res.body.error).toBe('string');
+      14 |   expect(res.body.error.length).toBeGreaterThan(0);
+
+      at toBe (tests/test.js:11:22)
+      at Object.expectErrorResponse (tests/test.js:728:5)
+
+  ● Pruebas adicionales — Validaciones estrictas y casos límite en API › 2. POST /api/v1/incidencias rechaza con 400 prioridad enviada explícitamente como "" o null
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 201
+
+       9 |  */
+      10 | function expectErrorResponse(res, statusCode) {
+    > 11 |   expect(res.status).toBe(statusCode);
+         |                      ^
+      12 |   expect(Object.keys(res.body)).toEqual(['error']);
+      13 |   expect(typeof res.body.error).toBe('string');
+      14 |   expect(res.body.error.length).toBeGreaterThan(0);
+
+      at toBe (tests/test.js:11:22)
+      at Object.expectErrorResponse (tests/test.js:751:5)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 32 passed, 34 total
+Snapshots:   0 total
+Time:        0.951 s, estimated 1 s
+Ran all test suites.

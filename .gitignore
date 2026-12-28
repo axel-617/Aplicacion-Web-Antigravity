@@ -1,0 +1,12 @@
+# Dependencias
+node_modules/
+
+# Base de datos local
+db/database.sqlite
+db/*.sqlite
+db/*.sqlite3
+
+# Logs y temporales
+npm-debug.log*
+.DS_Store
+coverage/

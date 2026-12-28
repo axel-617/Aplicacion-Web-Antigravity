@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Incidencias Informáticas</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-content">
+      <h1>Gestión de Incidencias Informáticas</h1>
+      <p class="header-subtitle">Panel interno de soporte técnico por departamentos</p>
+    </div>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <button type="button" id="nav-incidencias" class="nav-btn is-active" data-section="incidencias" aria-current="page">
+        Incidencias
+      </button>
+      <button type="button" id="nav-usuarios" class="nav-btn" data-section="usuarios">
+        Usuarios
+      </button>
+      <button type="button" id="nav-tecnicos" class="nav-btn" data-section="tecnicos">
+        Técnicos
+      </button>
+      <button type="button" id="nav-categorias" class="nav-btn" data-section="categorias">
+        Categorías
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <div id="feedback-banner" class="feedback-banner" role="alert" aria-live="polite" hidden>
+      <span id="feedback-message" class="feedback-message"></span>
+      <button type="button" id="btn-cerrar-feedback" class="btn-close-feedback" aria-label="Cerrar mensaje">&times;</button>
+    </div>
+
+    <!-- Sección Incidencias -->
+    <section id="section-incidencias" class="app-section" aria-labelledby="heading-incidencias">
+      <div class="section-header">
+        <h2 id="heading-incidencias">Incidencias</h2>
+      </div>
+
+      <div class="section-grid">
+        <div class="card card-form">
+          <h3 id="form-incidencias-title">Nueva incidencia</h3>
+          <form id="form-incidencias" class="entity-form">
+            <input type="hidden" id="incidencia-id" name="id">
+
+            <div class="form-group">
+              <label for="incidencia-titulo">Título *</label>
+              <input type="text" id="incidencia-titulo" name="titulo" required maxlength="150" placeholder="Ej. Sin conexión a internet">
+            </div>
+
+            <div class="form-group">
+              <label for="incidencia-descripcion">Descripción *</label>
+              <textarea id="incidencia-descripcion" name="descripcion" rows="3" required placeholder="Describe el problema detectado"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="incidencia-estado">Estado *</label>
+                <select id="incidencia-estado" name="estado" required>
+                  <option value="Abierta" selected>Abierta</option>
+                  <option value="En proceso">En proceso</option>
+                  <option value="Cerrada">Cerrada</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="incidencia-prioridad">Prioridad *</label>
+                <select id="incidencia-prioridad" name="prioridad" required>
+                  <option value="Baja">Baja</option>
+                  <option value="Media" selected>Media</option>
+                  <option value="Alta">Alta</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="incidencia-usuario">Usuario que reporta *</label>
+              <select id="incidencia-usuario" name="id_usuario" required>
+                <option value="">Selecciona un usuario...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="incidencia-tecnico">Técnico asignado</label>
+              <select id="incidencia-tecnico" name="id_tecnico">
+                <option value="">Sin asignar</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="incidencia-categoria">Categoría *</label>
+              <select id="incidencia-categoria" name="id_categoria" required>
+                <option value="">Selecciona una categoría...</option>
+              </select>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-guardar-incidencia" class="btn btn-primary">Guardar incidencia</button>
+              <button type="button" id="btn-cancelar-incidencia" class="btn btn-secondary" hidden>Cancelar edición</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card card-list">
+          <form id="filtros-incidencias" class="filters-bar" aria-label="Filtrar incidencias">
+            <div class="filter-group">
+              <label for="filtro-estado">Estado</label>
+              <select id="filtro-estado" name="estado">
+                <option value="">Todos</option>
+                <option value="Abierta">Abierta</option>
+                <option value="En proceso">En proceso</option>
+                <option value="Cerrada">Cerrada</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filtro-prioridad">Prioridad</label>
+              <select id="filtro-prioridad" name="prioridad">
+                <option value="">Todas</option>
+                <option value="Baja">Baja</option>
+                <option value="Media">Media</option>
+                <option value="Alta">Alta</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filtro-categoria">Categoría</label>
+              <select id="filtro-categoria" name="id_categoria">
+                <option value="">Todas</option>
+              </select>
+            </div>
+
+            <div class="filter-actions">
+              <button type="button" id="btn-limpiar-filtros" class="btn btn-secondary">Limpiar</button>
+            </div>
+          </form>
+
+          <div class="table-wrapper">
+            <table id="tabla-incidencias" class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Título</th>
+                  <th>Descripción</th>
+                  <th>Estado</th>
+                  <th>Prioridad</th>
+                  <th>Usuario</th>
+                  <th>Técnico</th>
+                  <th>Categoría</th>
+                  <th>Fecha creación</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-incidencias"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Usuarios -->
+    <section id="section-usuarios" class="app-section" aria-labelledby="heading-usuarios" hidden>
+      <div class="section-header">
+        <h2 id="heading-usuarios">Usuarios</h2>
+      </div>
+
+      <div class="section-grid">
+        <div class="card card-form">
+          <h3 id="form-usuarios-title">Nuevo usuario</h3>
+          <form id="form-usuarios" class="entity-form">
+            <input type="hidden" id="usuario-id" name="id">
+
+            <div class="form-group">
+              <label for="usuario-nombre">Nombre *</label>
+              <input type="text" id="usuario-nombre" name="nombre" required placeholder="Ej. Carlos López">
+            </div>
+
+            <div class="form-group">
+              <label for="usuario-email">Email *</label>
+              <input type="email" id="usuario-email" name="email" required placeholder="Ej. carlos@empresa.com">
+            </div>
+
+            <div class="form-group">
+              <label for="usuario-departamento">Departamento *</label>
+              <input type="text" id="usuario-departamento" name="departamento" required placeholder="Ej. Finanzas">
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-guardar-usuario" class="btn btn-primary">Guardar usuario</button>
+              <button type="button" id="btn-cancelar-usuario" class="btn btn-secondary" hidden>Cancelar edición</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card card-list">
+          <div class="table-wrapper">
+            <table id="tabla-usuarios" class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Email</th>
+                  <th>Departamento</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-usuarios"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Técnicos -->
+    <section id="section-tecnicos" class="app-section" aria-labelledby="heading-tecnicos" hidden>
+      <div class="section-header">
+        <h2 id="heading-tecnicos">Técnicos</h2>
+      </div>
+
+      <div class="section-grid">
+        <div class="card card-form">
+          <h3 id="form-tecnicos-title">Nuevo técnico</h3>
+          <form id="form-tecnicos" class="entity-form">
+            <input type="hidden" id="tecnico-id" name="id">
+
+            <div class="form-group">
+              <label for="tecnico-nombre">Nombre *</label>
+              <input type="text" id="tecnico-nombre" name="nombre" required placeholder="Ej. Ana Gómez">
+            </div>
+
+            <div class="form-group">
+              <label for="tecnico-email">Email *</label>
+              <input type="email" id="tecnico-email" name="email" required placeholder="Ej. ana@empresa.com">
+            </div>
+
+            <div class="form-group">
+              <label for="tecnico-especialidad">Especialidad *</label>
+              <input type="text" id="tecnico-especialidad" name="especialidad" required placeholder="Ej. Redes">
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-guardar-tecnico" class="btn btn-primary">Guardar técnico</button>
+              <button type="button" id="btn-cancelar-tecnico" class="btn btn-secondary" hidden>Cancelar edición</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card card-list">
+          <div class="table-wrapper">
+            <table id="tabla-tecnicos" class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Email</th>
+                  <th>Especialidad</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tecnicos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Categorías -->
+    <section id="section-categorias" class="app-section" aria-labelledby="heading-categorias" hidden>
+      <div class="section-header">
+        <h2 id="heading-categorias">Categorías</h2>
+      </div>
+
+      <div class="section-grid">
+        <div class="card card-form">
+          <h3 id="form-categorias-title">Nueva categoría</h3>
+          <form id="form-categorias" class="entity-form">
+            <input type="hidden" id="categoria-id" name="id">
+
+            <div class="form-group">
+              <label for="categoria-nombre">Nombre *</label>
+              <input type="text" id="categoria-nombre" name="nombre" required placeholder="Ej. Seguridad">
+            </div>
+
+            <div class="form-group">
+              <label for="categoria-descripcion">Descripción</label>
+              <textarea id="categoria-descripcion" name="descripcion" rows="2" placeholder="Descripción opcional de la categoría"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-guardar-categoria" class="btn btn-primary">Guardar categoría</button>
+              <button type="button" id="btn-cancelar-categoria" class="btn btn-secondary" hidden>Cancelar edición</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card card-list">
+          <div class="table-wrapper">
+            <table id="tabla-categorias" class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Descripción</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-categorias"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Gestión de Incidencias Informáticas &middot; API REST v1 &amp; Vanilla JavaScript</p>
+  </footer>
+
+  <dialog id="dialog-confirmar-borrado" class="confirm-dialog" aria-labelledby="dialog-titulo">
+    <form method="dialog" class="dialog-content">
+      <h3 id="dialog-titulo">Confirmar eliminación</h3>
+      <p id="dialog-mensaje">¿Seguro que deseas eliminar este registro?</p>
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancelar-borrado" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="btn-confirmar-borrado" class="btn btn-danger">Eliminar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
